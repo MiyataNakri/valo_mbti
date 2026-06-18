@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI × VALORANT 性格診断 | ファンメイド</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --bg2: #0f0f1a;
+  --bg3: #141428;
+  --red: #ff4655;
+  --red-dark: #c8313f;
+  --white: #fffbf5;
+  --gray: #7a7a9a;
+  --gray-light: #b0b0c8;
+  --neon-blue: #00d4ff;
+  --neon-purple: #b44bff;
+  --neon-green: #39ff7a;
+  --gold: #f5c842;
+  --border: rgba(255,70,85,0.25);
+  --border-blue: rgba(0,212,255,0.25);
+  --glow-red: 0 0 20px rgba(255,70,85,0.4);
+  --glow-blue: 0 0 20px rgba(0,212,255,0.4);
+  --glow-purple: 0 0 20px rgba(180,75,255,0.4);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* GRID BG */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,70,85,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,70,85,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* SCANLINE */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 16px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; animation: fadeIn 0.5s ease; }
+.screen.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== TOP HEADER ===== */
+.site-header {
+  text-align: center;
+  padding: 48px 0 24px;
+}
+
+.site-logo {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(22px, 6vw, 38px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, var(--red) 0%, #ff8c42 40%, var(--neon-purple) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.1;
+  text-shadow: none;
+  filter: drop-shadow(0 0 20px rgba(255,70,85,0.5));
+}
+
+.site-tagline {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--gray);
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+/* ===== DISCLAIMER ===== */
+.disclaimer {
+  background: linear-gradient(135deg, rgba(255,70,85,0.06), rgba(0,212,255,0.04));
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
+  margin: 24px 0;
+  font-size: 11px;
+  color: var(--gray);
+  line-height: 1.8;
+  position: relative;
+  overflow: hidden;
+}
+
+.disclaimer::before {
+  content: '⚠ DISCLAIMER';
+  display: block;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--red);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* ===== COUNTER ===== */
+.counter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border-blue);
+  border-radius: 4px;
+  margin-bottom: 32px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.counter-bar .count { font-size: 22px; font-weight: 700; color: var(--neon-blue); font-family: 'Orbitron', monospace; }
+
+/* ===== SECTION CARDS ===== */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--red), var(--neon-purple));
+}
+
+.card-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.form-label {
+  font-size: 14px;
+  color: var(--gray-light);
+  margin-bottom: 10px;
+  display: block;
+}
+
+.form-label span { color: var(--gray); font-size: 12px; }
+
+select, input[type="text"] {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 12px 16px;
+  border-radius: 3px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 14px;
+  outline: none;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+select:focus, input[type="text"]:focus {
+  border-color: var(--red);
+  box-shadow: var(--glow-red);
+}
+
+select option { background: var(--bg3); }
+
+/* ===== MBTI GRID ===== */
+.mbti-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.mbti-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--gray-light);
+  padding: 10px 4px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.mbti-btn:hover { border-color: var(--red); color: var(--white); }
+.mbti-btn.selected { background: rgba(255,70,85,0.15); border-color: var(--red); color: var(--red); box-shadow: var(--glow-red); }
+.mbti-btn.unknown { grid-column: span 4; font-size: 12px; }
+
+/* ===== AGENT GRID ===== */
+.agent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.agent-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 10px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.agent-btn:hover { border-color: var(--neon-blue); }
+.agent-btn.selected { background: rgba(0,212,255,0.1); border-color: var(--neon-blue); box-shadow: var(--glow-blue); }
+.agent-btn.selected .agent-role-tag { color: var(--neon-blue); }
+
+.agent-icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.agent-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.05em;
+}
+
+.agent-role-tag {
+  font-size: 10px;
+  color: var(--gray);
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.1em;
+}
+
+/* ===== PLAY HOURS ===== */
+.hours-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.hours-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--gray-light);
+  padding: 10px 12px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.hours-btn:hover { border-color: var(--neon-purple); color: var(--white); }
+.hours-btn.selected { background: rgba(180,75,255,0.12); border-color: var(--neon-purple); color: var(--neon-purple); }
+
+/* ===== START BTN ===== */
+.btn-start {
+  width: 100%;
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  border: none;
+  color: var(--white);
+  padding: 18px;
+  border-radius: 3px;
+  font-family: 'Orbitron', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.btn-start::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.5s;
+}
+
+.btn-start:hover { box-shadow: 0 0 30px rgba(255,70,85,0.5); transform: translateY(-1px); }
+.btn-start:hover::before { left: 100%; }
+.btn-start:active { transform: translateY(0); }
+
+/* ===== QUESTION SCREEN ===== */
+.q-header {
+  padding: 32px 0 20px;
+  text-align: center;
+}
+
+.q-progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  color: var(--gray);
+}
+
+.q-progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.q-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--neon-purple));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+.q-category-badge {
+  display: inline-block;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--neon-blue);
+  border: 1px solid var(--border-blue);
+  padding: 3px 10px;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.q-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 24px 24px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.q-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+}
+
+.q-illustration {
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 0 12px rgba(0,212,255,0.4));
+}
+
+.q-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: var(--gray);
+  letter-spacing: 0.2em;
+  margin-bottom: 10px;
+}
+
+.q-text {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.7;
+  color: var(--white);
+  margin-bottom: 24px;
+}
+
+/* ===== SCALE ===== */
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--gray);
+  margin-bottom: 10px;
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.scale-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.scale-btn {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 14px 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.scale-btn .scale-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray);
+}
+
+.scale-btn:hover { border-color: var(--neon-blue); }
+.scale-btn:hover .scale-num { color: var(--neon-blue); }
+
+.scale-btn[data-val="1"].selected { background: rgba(0,212,255,0.1); border-color: var(--neon-blue); }
+.scale-btn[data-val="2"].selected { background: rgba(0,212,255,0.07); border-color: rgba(0,212,255,0.6); }
+.scale-btn[data-val="3"].selected { background: rgba(180,75,255,0.08); border-color: rgba(180,75,255,0.6); }
+.scale-btn[data-val="4"].selected { background: rgba(255,70,85,0.07); border-color: rgba(255,70,85,0.6); }
+.scale-btn[data-val="5"].selected { background: rgba(255,70,85,0.15); border-color: var(--red); }
+.scale-btn.selected .scale-num { color: var(--white); }
+
+.scale-btn .scale-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gray);
+  transition: background 0.2s;
+}
+.scale-btn.selected .scale-dot { background: var(--white); }
+
+/* ===== NAV BUTTONS ===== */
+.q-nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-prev {
+  flex: 0 0 60px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--gray);
+  padding: 14px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-prev:hover { border-color: var(--gray); color: var(--white); }
+
+.btn-next {
+  flex: 1;
+  background: linear-gradient(135deg, var(--bg3), rgba(255,70,85,0.1));
+  border: 1px solid var(--border);
+  color: var(--white);
+  padding: 14px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-next:hover { border-color: var(--red); box-shadow: var(--glow-red); }
+.btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ===== ANALYZING SCREEN ===== */
+#screen-analyze {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.analyze-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 8px;
+  letter-spacing: 0.1em;
+}
+
+.analyze-sub {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--neon-blue);
+  margin-bottom: 48px;
+}
+
+.analyze-spinner {
+  width: 80px; height: 80px;
+  margin: 0 auto 40px;
+  position: relative;
+}
+
+.analyze-spinner::before, .analyze-spinner::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+
+.analyze-spinner::before {
+  inset: 0;
+  border: 2px solid rgba(255,70,85,0.2);
+  border-top-color: var(--red);
+  animation: spin 1s linear infinite;
+}
+
+.analyze-spinner::after {
+  inset: 10px;
+  border: 2px solid rgba(0,212,255,0.2);
+  border-bottom-color: var(--neon-blue);
+  animation: spin 0.7s linear infinite reverse;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.analyze-steps { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto; }
+
+.analyze-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--gray);
+  transition: all 0.4s;
+}
+
+.analyze-step.done { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0,212,255,0.05); }
+.analyze-step.active { border-color: var(--red); color: var(--white); background: rgba(255,70,85,0.05); animation: pulse 0.8s ease infinite alternate; }
+
+@keyframes pulse {
+  from { box-shadow: none; }
+  to { box-shadow: var(--glow-red); }
+}
+
+.step-icon { font-size: 16px; }
+
+/* ===== RESULT SCREEN ===== */
+#screen-result { padding-top: 32px; }
+
+.result-header { text-align: center; margin-bottom: 32px; }
+
+.result-type-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(13px, 3.5vw, 18px);
+  color: var(--neon-blue);
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.result-headline {
+  font-size: clamp(20px, 5vw, 30px);
+  font-weight: 700;
+  line-height: 1.3;
+  background: linear-gradient(135deg, var(--white), var(--neon-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+/* ===== RESULT CARD (SCREENSHOT TARGET) ===== */
+#result-card {
+  background: linear-gradient(160deg, #0d0d1e 0%, #0a0a14 60%, #0f0a1a 100%);
+  border: 1px solid rgba(180,75,255,0.4);
+  border-radius: 8px;
+  padding: 28px 24px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+#result-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(180,75,255,0.15), transparent 70%);
+  pointer-events: none;
+}
+
+#result-card::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: -40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,70,85,0.1), transparent 70%);
+  pointer-events: none;
+}
+
+.rc-badge {
+  display: inline-block;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--gray);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.rc-mbti-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.rc-mbti {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(32px, 8vw, 48px);
+  font-weight: 900;
+  color: var(--red);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 30px rgba(255,70,85,0.5);
+  line-height: 1;
+}
+
+.rc-cross {
+  font-family: 'Orbitron', monospace;
+  font-size: 24px;
+  color: var(--gray);
+}
+
+.rc-socionics {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 700;
+  color: var(--neon-purple);
+  text-shadow: 0 0 20px rgba(180,75,255,0.4);
+}
+
+.rc-title {
+  font-size: clamp(16px, 4vw, 22px);
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 20px;
+  line-height: 1.3;
+}
+
+/* ROLE BARS */
+.rc-roles { margin-bottom: 24px; }
+
+.rc-role-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rc-role-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--gray-light);
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.rc-role-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.rc-role-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+.fill-duelist { background: linear-gradient(90deg, var(--red), #ff8c42); }
+.fill-initiator { background: linear-gradient(90deg, var(--neon-blue), var(--neon-green)); }
+.fill-sentinel { background: linear-gradient(90deg, var(--neon-purple), #4488ff); }
+.fill-controller { background: linear-gradient(90deg, var(--gold), #e88c00); }
+
+.rc-role-pct {
+  font-family: 'Orbitron', monospace;
+  font-size: 11px;
+  color: var(--gray);
+  width: 32px;
+  text-align: right;
+}
+
+/* AGENTS */
+.rc-agents-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.rc-agents-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.rc-agent-chip {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 8px 12px;
+  text-align: center;
+  flex: 1;
+}
+
+.rc-agent-chip .chip-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+.rc-agent-chip .chip-name { font-family: 'Rajdhani', sans-serif; font-size: 12px; color: var(--white); font-weight: 700; letter-spacing: 0.05em; }
+.rc-agent-chip .chip-role { font-size: 10px; color: var(--gray); font-family: 'Rajdhani', sans-serif; }
+
+/* TRAITS */
+.rc-traits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.rc-trait-block {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 12px;
+}
+
+.rc-trait-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--red);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.rc-trait-items { display: flex; flex-direction: column; gap: 4px; }
+
+.rc-trait-item {
+  font-size: 12px;
+  color: var(--gray-light);
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.rc-trait-item::before { content: '›'; color: var(--neon-blue); flex-shrink: 0; margin-top: 1px; }
+
+.rc-ally {
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border-blue);
+  border-radius: 3px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.rc-ally-label {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: var(--neon-blue);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.rc-ally-text { font-size: 13px; color: var(--gray-light); line-height: 1.6; }
+
+.rc-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.rc-footer-tags {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 10px;
+  color: var(--gray);
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.rc-footer-site {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  color: var(--gray);
+  letter-spacing: 0.1em;
+}
+
+/* ===== SHARE SECTION ===== */
+.share-section { margin-bottom: 24px; }
+
+.share-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.share-text-preview {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 14px 16px;
+  font-size: 13px;
+  color: var(--gray-light);
+  line-height: 1.8;
+  margin-bottom: 14px;
+  white-space: pre-line;
+}
+
+.share-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.share-btn {
+  padding: 12px 8px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border: 1px solid;
+  transition: all 0.2s;
+  text-align: center;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.share-btn-x { background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.2); color: var(--white); }
+.share-btn-x:hover { background: rgba(255,255,255,0.1); }
+.share-btn-line { background: rgba(6,199,85,0.1); border-color: #06c755; color: #06c755; }
+.share-btn-line:hover { background: rgba(6,199,85,0.2); }
+.share-btn-copy { background: rgba(0,212,255,0.08); border-color: var(--neon-blue); color: var(--neon-blue); }
+.share-btn-copy:hover { background: rgba(0,212,255,0.15); }
+.share-btn-save { background: rgba(180,75,255,0.1); border-color: var(--neon-purple); color: var(--neon-purple); }
+.share-btn-save:hover { background: rgba(180,75,255,0.2); }
+
+/* ===== RECENT RESULTS ===== */
+.recent-section { margin-bottom: 40px; }
+
+.recent-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.recent-list { display: flex; flex-direction: column; gap: 6px; }
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+.recent-mbti { font-family: 'Rajdhani', sans-serif; font-weight: 700; color: var(--red); width: 44px; flex-shrink: 0; }
+.recent-role { color: var(--neon-blue); flex: 1; font-size: 12px; }
+.recent-agent { color: var(--gray); font-size: 12px; }
+
+/* ===== RETRY BTN ===== */
+.btn-retry {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--gray);
+  padding: 14px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.btn-retry:hover { border-color: var(--red); color: var(--white); }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--bg2);
+  border: 1px solid var(--neon-blue);
+  color: var(--neon-blue);
+  padding: 12px 24px;
+  border-radius: 3px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  white-space: nowrap;
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== DECORATIVE CORNER ===== */
+.corner-deco {
+  position: absolute;
+  width: 16px; height: 16px;
+  border-color: var(--red);
+  border-style: solid;
+  opacity: 0.5;
+}
+
+.corner-deco.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+.corner-deco.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+.corner-deco.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+.corner-deco.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+/* ===== PLAY STYLE ===== */
+.playstyle-tag {
+  display: inline-block;
+  background: rgba(255,70,85,0.1);
+  border: 1px solid rgba(255,70,85,0.3);
+  color: var(--red);
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin: 3px;
+}
+
+.experience-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(245,200,66,0.1);
+  border: 1px solid rgba(245,200,66,0.3);
+  color: var(--gold);
+  padding: 6px 14px;
+  border-radius: 2px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  margin-bottom: 16px;
+}
+
+.rc-playstyle {
+  font-size: 13px;
+  color: var(--gray-light);
+  line-height: 1.8;
+  padding: 12px;
+  background: rgba(255,255,255,0.02);
+  border-left: 2px solid var(--neon-purple);
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<div class="container">
+
+  <!-- ===== SCREEN: TOP ===== -->
+  <div class="screen active" id="screen-top">
+
+    <div class="site-header">
+      <div class="site-logo">MBTI × VALORANT</div>
+      <div class="site-tagline">PERSONALITY DIAGNOSIS // FAN MADE</div>
+    </div>
+
+    <div class="counter-bar">
+      <span>累計診断数</span>
+      <span class="count" id="total-count">0</span>
+      <span>人</span>
+    </div>
+
+    <div class="disclaimer">
+      本サイトは個人が制作した非公式ファンコンテンツです。VALORANTおよびRiot Gamesとは一切関係ありません。本診断はMBTI理論・ソシオニクスを参考にしたエンターテインメント目的の診断であり、専門家による心理分析ではありません。診断結果は参考程度にお楽しみください。VALORANTおよび関連名称はRiot Gamesの商標です。本サイトは非営利目的で制作されています。
+    </div>
+
+    <!-- MBTI -->
+    <div class="card">
+      <div class="card-title">// MBTI 自己申告（任意）</div>
+      <label class="form-label">あなたのMBTIタイプは？ <span>（わからない場合は診断で推定します）</span></label>
+      <div class="mbti-grid" id="mbti-selector">
+        <button class="mbti-btn" data-mbti="INTJ">INTJ</button>
+        <button class="mbti-btn" data-mbti="INTP">INTP</button>
+        <button class="mbti-btn" data-mbti="ENTJ">ENTJ</button>
+        <button class="mbti-btn" data-mbti="ENTP">ENTP</button>
+        <button class="mbti-btn" data-mbti="INFJ">INFJ</button>
+        <button class="mbti-btn" data-mbti="INFP">INFP</button>
+        <button class="mbti-btn" data-mbti="ENFJ">ENFJ</button>
+        <button class="mbti-btn" data-mbti="ENFP">ENFP</button>
+        <button class="mbti-btn" data-mbti="ISTJ">ISTJ</button>
+        <button class="mbti-btn" data-mbti="ISFJ">ISFJ</button>
+        <button class="mbti-btn" data-mbti="ESTJ">ESTJ</button>
+        <button class="mbti-btn" data-mbti="ESFJ">ESFJ</button>
+        <button class="mbti-btn" data-mbti="ISTP">ISTP</button>
+        <button class="mbti-btn" data-mbti="ISFP">ISFP</button>
+        <button class="mbti-btn" data-mbti="ESTP">ESTP</button>
+        <button class="mbti-btn" data-mbti="ESFP">ESFP</button>
+        <button class="mbti-btn unknown" data-mbti="unknown">わからない / スキップ</button>
+      </div>
+    </div>
+
+    <!-- HOURS -->
+    <div class="card">
+      <div class="card-title">// プレイ経験</div>
+      <div class="hours-grid" id="hours-selector">
+        <button class="hours-btn" data-hours="0">未プレイ（興味あり）</button>
+        <button class="hours-btn" data-hours="5">1〜10時間</button>
+        <button class="hours-btn" data-hours="30">10〜50時間</button>
+        <button class="hours-btn" data-hours="75">50〜100時間</button>
+        <button class="hours-btn" data-hours="200">100〜300時間</button>
+        <button class="hours-btn" data-hours="400">300〜500時間</button>
+        <button class="hours-btn" data-hours="750">500〜1000時間</button>
+        <button class="hours-btn" data-hours="1500">1000時間以上</button>
+        <button class="hours-btn" data-hours="-1" style="grid-column:span 2;">わからない</button>
+      </div>
+    </div>
+
+    <!-- AGENTS -->
+    <div class="card">
+      <div class="card-title">// 好きなエージェント（1〜3人）</div>
+      <div class="agent-grid" id="agent-selector"></div>
+    </div>
+
+    <button class="btn-start" id="btn-start" onclick="startDiagnosis()">
+      ▶ 診断スタート
+    </button>
+
+  </div><!-- /screen-top -->
+
+
+  <!-- ===== SCREEN: QUESTIONS ===== -->
+  <div class="screen" id="screen-questions">
+
+    <div class="q-header">
+      <div class="q-progress-info">
+        <span id="q-current-label">Q1 / 22</span>
+        <span id="q-category-label">PERSONALITY</span>
+      </div>
+      <div class="q-progress-bar">
+        <div class="q-progress-fill" id="q-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="q-category-badge-wrap">
+      <span class="q-category-badge" id="q-category-badge">性格分析</span>
+    </div>
+
+    <div class="q-card" id="q-card">
+      <div class="corner-deco tl"></div>
+      <div class="corner-deco tr"></div>
+      <div class="corner-deco bl"></div>
+      <div class="corner-deco br"></div>
+      <div class="q-illustration" id="q-illustration">🎯</div>
+      <div class="q-num" id="q-num">QUESTION 01</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="scale-labels">
+        <span>全くそう思わない</span>
+        <span>とてもそう思う</span>
+      </div>
+      <div class="scale-buttons" id="scale-buttons">
+        <button class="scale-btn" data-val="1" onclick="selectScale(1)">
+          <span class="scale-num">1</span>
+          <span class="scale-dot"></span>
+        </button>
+        <button class="scale-btn" data-val="2" onclick="selectScale(2)">
+          <span class="scale-num">2</span>
+          <span class="scale-dot"></span>
+        </button>
+        <button class="scale-btn" data-val="3" onclick="selectScale(3)">
+          <span class="scale-num">3</span>
+          <span class="scale-dot"></span>
+        </button>
+        <button class="scale-btn" data-val="4" onclick="selectScale(4)">
+          <span class="scale-num">4</span>
+          <span class="scale-dot"></span>
+        </button>
+        <button class="scale-btn" data-val="5" onclick="selectScale(5)">
+          <span class="scale-num">5</span>
+          <span class="scale-dot"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="q-nav">
+      <button class="btn-prev" onclick="prevQuestion()">←</button>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>次の質問 →</button>
+    </div>
+
+  </div><!-- /screen-questions -->
+
+
+  <!-- ===== SCREEN: ANALYZING ===== -->
+  <div class="screen" id="screen-analyze">
+    <div class="analyze-title">ANALYZING...</div>
+    <div class="analyze-sub">// PROCESSING YOUR DATA</div>
+    <div class="analyze-spinner"></div>
+    <div class="analyze-steps" id="analyze-steps">
+      <div class="analyze-step" id="step-1"><span class="step-icon">🧠</span> 性格パターン解析中...</div>
+      <div class="analyze-step" id="step-2"><span class="step-icon">🎮</span> プレイスタイル判定中...</div>
+      <div class="analyze-step" id="step-3"><span class="step-icon">📊</span> ロール適性計算中...</div>
+      <div class="analyze-step" id="step-4"><span class="step-icon">🔮</span> ソシオニクス照合中...</div>
+      <div class="analyze-step" id="step-5"><span class="step-icon">✨</span> 結果生成中...</div>
+    </div>
+  </div><!-- /screen-analyze -->
+
+
+  <!-- ===== SCREEN: RESULT ===== -->
+  <div class="screen" id="screen-result">
+
+    <div class="result-header">
+      <div class="result-type-title">// YOUR DIAGNOSIS RESULT</div>
+      <div class="result-headline" id="result-headline">戦場を支配する先導者タイプ</div>
+    </div>
+
+    <!-- MAIN RESULT CARD -->
+    <div id="result-card">
+      <div class="corner-deco tl"></div>
+      <div class="corner-deco tr"></div>
+      <div class="corner-deco bl"></div>
+      <div class="corner-deco br"></div>
+
+      <div class="rc-badge">MBTI × VALORANT PERSONALITY DIAGNOSIS // FAN MADE</div>
+
+      <div class="rc-mbti-row">
+        <div class="rc-mbti" id="rc-mbti">INTP</div>
+        <div class="rc-cross">×</div>
+        <div class="rc-socionics" id="rc-socionics">ILI</div>
+      </div>
+
+      <div id="rc-exp-badge"></div>
+
+      <div class="rc-title" id="rc-title">敵の勝ち筋を潰す参謀タイプ</div>
+
+      <div class="rc-roles" id="rc-roles"></div>
+
+      <div class="rc-agents-title">// RECOMMENDED AGENTS</div>
+      <div class="rc-agents-row" id="rc-agents"></div>
+
+      <div class="rc-playstyle" id="rc-playstyle"></div>
+
+      <div class="rc-traits" id="rc-traits"></div>
+
+      <div class="rc-ally" id="rc-ally"></div>
+
+      <div id="rc-chargender"></div>
+
+      <div class="rc-footer">
+        <div class="rc-footer-tags">#MBTI_VALORANT<br>#VALORANT診断</div>
+        <div class="rc-footer-site">FAN MADE DIAGNOSIS</div>
+      </div>
+    </div>
+
+    <!-- SHARE -->
+    <div class="share-section">
+      <div class="share-title">// SHARE YOUR RESULT</div>
+      <div class="share-text-preview" id="share-text"></div>
+      <div class="share-buttons">
+        <button class="share-btn share-btn-x" onclick="shareX()">𝕏 でシェア</button>
+        <button class="share-btn share-btn-line" onclick="shareLine()">LINE でシェア</button>
+        <button class="share-btn share-btn-copy" onclick="copyUrl()">🔗 URLコピー</button>
+        <button class="share-btn share-btn-save" onclick="saveImage()">💾 画像保存</button>
+      </div>
+    </div>
+
+    <!-- RECENT -->
+    <div class="recent-section">
+      <div class="recent-title">// みんなの診断結果</div>
+      <div class="recent-list" id="recent-list"></div>
+    </div>
+
+    <button class="btn-retry" onclick="retryDiagnosis()">↩ もう一度診断する</button>
+
+  </div><!-- /screen-result -->
+
+</div><!-- /container -->
+
+<script>
+// ===== DATA =====
+
+const AGENTS = [
+  { name: 'ジェット', icon: '🌪️', role: 'DUELIST', gender: 'F', mbtiAffinity: ['ISTP','ESTP','ENTP'] },
+  { name: 'レイズ', icon: '💥', role: 'DUELIST', gender: 'F', mbtiAffinity: ['ESFP','ESTP','ENFP'] },
+  { name: 'フェニックス', icon: '🔥', role: 'DUELIST', gender: 'M', mbtiAffinity: ['ESTP','ESFP','ENTJ'] },
+  { name: 'レイナ', icon: '👁️', role: 'DUELIST', gender: 'F', mbtiAffinity: ['INTJ','ENTJ','ISTP'] },
+  { name: 'ノクス', icon: '🌙', role: 'DUELIST', gender: 'F', mbtiAffinity: ['INFJ','INTJ','INFP'] },
+  { name: 'ヨル', icon: '⚔️', role: 'DUELIST', gender: 'F', mbtiAffinity: ['ISTP','INTJ','ISTJ'] },
+  { name: 'アイソ', icon: '🎯', role: 'DUELIST', gender: 'M', mbtiAffinity: ['ISTP','INTP','INTJ'] },
+  { name: 'ソーヴァ', icon: '🦅', role: 'INITIATOR', gender: 'M', mbtiAffinity: ['INTJ','ISTJ','INTP'] },
+  { name: 'ブリーチ', icon: '👊', role: 'INITIATOR', gender: 'M', mbtiAffinity: ['ESTP','ESTJ','ENTJ'] },
+  { name: 'スカイ', icon: '🌿', role: 'INITIATOR', gender: 'F', mbtiAffinity: ['ENFJ','ESFJ','INFJ'] },
+  { name: 'ゲッコー', icon: '🦎', role: 'INITIATOR', gender: 'M', mbtiAffinity: ['ENFP','ESFP','INFP'] },
+  { name: 'フェイド', icon: '😱', role: 'INITIATOR', gender: 'F', mbtiAffinity: ['INFJ','INTJ','ENFJ'] },
+  { name: 'サイファー', icon: '🎩', role: 'SENTINEL', gender: 'M', mbtiAffinity: ['INTP','INTJ','ISTJ'] },
+  { name: 'キルジョイ', icon: '🤖', role: 'SENTINEL', gender: 'F', mbtiAffinity: ['INTP','INTJ','ENTP'] },
+  { name: 'チェンバー', icon: '💎', role: 'SENTINEL', gender: 'M', mbtiAffinity: ['ENTJ','ENTP','ESTJ'] },
+  { name: 'デッドロック', icon: '🔒', role: 'SENTINEL', gender: 'F', mbtiAffinity: ['ISTJ','ESTJ','INTJ'] },
+  { name: 'ヴァイス', icon: '🧊', role: 'SENTINEL', gender: 'F', mbtiAffinity: ['INFP','ISFP','INFJ'] },
+  { name: 'オーメン', icon: '🌑', role: 'CONTROLLER', gender: 'M', mbtiAffinity: ['INTJ','INFJ','INTP'] },
+  { name: 'ブリムストーン', icon: '🛡️', role: 'CONTROLLER', gender: 'M', mbtiAffinity: ['ESTJ','ISTJ','ENTJ'] },
+  { name: 'ヴァイパー', icon: '☠️', role: 'CONTROLLER', gender: 'F', mbtiAffinity: ['INTJ','ENTJ','INTP'] },
+  { name: 'アストラ', icon: '⭐', role: 'CONTROLLER', gender: 'F', mbtiAffinity: ['INFJ','ENFJ','INTJ'] },
+  { name: 'ハーバー', icon: '🌊', role: 'CONTROLLER', gender: 'M', mbtiAffinity: ['ISFJ','ESFJ','INFJ'] },
+  { name: 'クローブ', icon: '🍄', role: 'CONTROLLER', gender: 'X', mbtiAffinity: ['INFP','INTP','ENFP'] },
+];
+
+const QUESTIONS = [
+  // MBTI E/I
+  { text: '知らない人がいる集まりに行くのは得意な方だ', cat: '性格分析', icon: '👥', axis: 'EI', dir: 'E' },
+  { text: '長時間一人で作業していても苦にならない', cat: '性格分析', icon: '🧘', axis: 'EI', dir: 'I' },
+  { text: '試合後、チャットや通話で感想を話し合いたい', cat: '性格分析', icon: '💬', axis: 'EI', dir: 'E' },
+  // MBTI S/N
+  { text: '作戦を立てるより直感で動く方が好きだ', cat: '性格分析', icon: '⚡', axis: 'SN', dir: 'S' },
+  { text: '勝つためのパターンや法則を見つけるのが楽しい', cat: '性格分析', icon: '🔍', axis: 'SN', dir: 'N' },
+  { text: '細かい状況より全体の流れを把握することを重視する', cat: '戦術分析', icon: '🗺️', axis: 'SN', dir: 'N' },
+  // MBTI T/F
+  { text: '味方が失敗しても冷静にフィードバックを伝えられる', cat: '性格分析', icon: '🎯', axis: 'TF', dir: 'T' },
+  { text: '勝敗よりチームの雰囲気や楽しさを重視する', cat: '性格分析', icon: '🤝', axis: 'TF', dir: 'F' },
+  { text: '感情的になったとき、自分の判断を疑う', cat: '戦術分析', icon: '⚖️', axis: 'TF', dir: 'T' },
+  // MBTI J/P
+  { text: '試合前に使うエージェントを決めておきたい', cat: '戦術分析', icon: '📋', axis: 'JP', dir: 'J' },
+  { text: '状況に合わせて即興でプレイを変えるのが好きだ', cat: '戦術分析', icon: '🔄', axis: 'JP', dir: 'P' },
+  { text: '決めたローテーションやポジションは守りたい', cat: '戦術分析', icon: '🏰', axis: 'JP', dir: 'J' },
+  // VALORANT ROLE
+  { text: '敵より先に撃ち合いを仕掛けるのが好きだ', cat: 'プレイスタイル', icon: '⚔️', role: 'duelist' },
+  { text: '味方が安全に動けるよう煙幕や壁を張る', cat: 'プレイスタイル', icon: '🌫️', role: 'controller' },
+  { text: '敵の位置情報を取って味方に伝えるのが好きだ', cat: 'プレイスタイル', icon: '📡', role: 'initiator' },
+  { text: 'サイトを一人で守りきることに達成感がある', cat: 'プレイスタイル', icon: '🛡️', role: 'sentinel' },
+  { text: 'ヘッドショットより的確なポジショニングを重視する', cat: 'プレイスタイル', icon: '🗺️', role: 'sentinel' },
+  { text: 'フラッシュや索敵アビリティで味方のエントリーを助けたい', cat: 'プレイスタイル', icon: '💡', role: 'initiator' },
+  // CHARA PREFERENCE
+  { text: 'エージェントは性能より見た目やキャラで選ぶ', cat: 'キャラ嗜好', icon: '✨', charPref: true },
+  { text: 'エージェントの声やセリフが好きで選んだことがある', cat: 'キャラ嗜好', icon: '🎙️', charPref: true },
+  { text: '世界観やストーリーが気になって調べたことがある', cat: 'キャラ嗜好', icon: '📖', charPref: true },
+  // SOCIONICS / DEEP
+  { text: '同じミスを二度しないよう原因を深く分析する', cat: '試合心理', icon: '🔬', axis: 'SN', dir: 'N' },
+  { text: 'ランクより自分が楽しめることを優先している', cat: '試合心理', icon: '🎮', axis: 'TF', dir: 'F' },
+];
+
+const RESULTS_DB = {
+  INTJ: {
+    socionics: 'ILI', title: '敵の勝ち筋を潰す参謀タイプ',
+    playstyle: '長期的視点で試合を読み解き、敵の動きを先読みして対策を立てる。感情ではなく論理でプレイを構築し、チームに的確な指示を出す。',
+    roles: { duelist: 25, controller: 45, sentinel: 55, initiator: 35 },
+    agents: ['ヴァイパー','サイファー','オーメン'],
+    strengths: ['戦略的思考','冷静な判断力','長所の把握','独自の読み'],
+    weaknesses: ['チームへの指示が厳しくなる','負けを引きずる','孤立プレイ傾向'],
+    ally: 'ENFP・ENTP系 — あなたの戦略を実行に移してくれる即興型プレイヤー',
+  },
+  INTP: {
+    socionics: 'ILI', title: '可能性を計算し尽くす分析者タイプ',
+    playstyle: '数多くのパターンを頭の中でシミュレートし、最適解を導き出す。トリッキーな動きで相手の意表を突くのが得意。',
+    roles: { duelist: 30, controller: 40, sentinel: 65, initiator: 30 },
+    agents: ['サイファー','キルジョイ','クローブ'],
+    strengths: ['トリック戦術','柔軟な思考','独創的なポジション','情報収集'],
+    weaknesses: ['決断が遅い','連携が後回しになる','モチベーションの波'],
+    ally: 'ENTJ・ESTJ系 — あなたのアイデアを実行力で具現化するリーダータイプ',
+  },
+  ENTJ: {
+    socionics: 'LIE', title: '戦場を支配する指揮官タイプ',
+    playstyle: 'チーム全体を動かす司令塔。常に勝利を意識した最適解を探し、積極的に指示を出す。プレッシャーに強く、負けている局面でも諦めない。',
+    roles: { duelist: 40, controller: 55, sentinel: 40, initiator: 45 },
+    agents: ['ブリムストーン','チェンバー','ヴァイパー'],
+    strengths: ['リーダーシップ','冷静な状況判断','高い勝利意欲','戦略立案'],
+    weaknesses: ['独断的になる','味方への要求が高い','負けを認めにくい'],
+    ally: 'ISFP・INFP系 — チームの感情面を支えてくれるサポーター',
+  },
+  ENTP: {
+    socionics: 'ILE', title: '常識を覆す革新者タイプ',
+    playstyle: '奇抜なポジションや予想外のアビリティ使いで敵を翻弄する。定石に縛られず、常に新しい戦術を試す探究者。',
+    roles: { duelist: 50, controller: 35, sentinel: 40, initiator: 55 },
+    agents: ['ゲッコー','キルジョイ','ジェット'],
+    strengths: ['創造的な戦術','臨機応変な対応','高い適応力','アドリブ力'],
+    weaknesses: ['一貫性に欠ける','チームとのズレ','途中で飽きる'],
+    ally: 'ISTJ・ISFJ系 — あなたの奇策を安定感で支えてくれる堅実タイプ',
+  },
+  INFJ: {
+    socionics: 'IEI', title: '流れを読む洞察者タイプ',
+    playstyle: '試合の流れと敵の心理を直感的に読み取る。表立って動くより、チームを裏で支えながら重要な局面で力を発揮する。',
+    roles: { duelist: 20, controller: 50, sentinel: 45, initiator: 55 },
+    agents: ['アストラ','フェイド','スカイ'],
+    strengths: ['直感的な読み','共感能力','場の空気を読む','精神的な支柱'],
+    weaknesses: ['過度な気遣いで疲弊','前に出にくい','批判に弱い'],
+    ally: 'ESTP・ENFP系 — あなたの直感を爆発力に変えてくれる行動派',
+  },
+  INFP: {
+    socionics: 'IEI', title: '推しエージェントで魂を燃やすロマン派タイプ',
+    playstyle: '好きなエージェントへの深い愛着が原動力。世界観やキャラクターに惹かれ、そのエージェントへの理解が深い。感情が乗ると想像以上のパフォーマンスを発揮。',
+    roles: { duelist: 35, controller: 30, sentinel: 50, initiator: 40 },
+    agents: ['ヴァイス','クローブ','ノクス'],
+    strengths: ['推しへの深い理解','感情が乗ったときの爆発力','創造性','独自性'],
+    weaknesses: ['感情的に不安定になる','批判で心が折れる','集中力にムラがある'],
+    ally: 'ENTJ・ESTJ系 — 論理でチームを引っ張り、あなたの感性を活かすリーダー',
+  },
+  ENFJ: {
+    socionics: 'EIE', title: 'チームを鼓舞する精神的支柱タイプ',
+    playstyle: '仲間の力を最大限に引き出すことに長けた真のサポーター。声かけや連携を大切にし、チーム全体の士気を上げる。',
+    roles: { duelist: 25, controller: 45, sentinel: 40, initiator: 65 },
+    agents: ['スカイ','アストラ','ハーバー'],
+    strengths: ['チームの士気向上','連携力','状況への共感','サポート能力'],
+    weaknesses: ['自己犠牲が過ぎる','ソロでのキル力が低め','他者の評価が気になる'],
+    ally: 'ISTP・INTP系 — 冷静な技術力でチームを支えてくれるクールな相棒',
+  },
+  ENFP: {
+    socionics: 'IEE', title: '可能性を爆発させる自由奔放タイプ',
+    playstyle: '瞬発力と創造性で試合を動かす。ひらめきで動くプレイが多く、まさかの一手で試合を変えることがある。',
+    roles: { duelist: 55, controller: 30, sentinel: 30, initiator: 50 },
+    agents: ['レイズ','ゲッコー','フェニックス'],
+    strengths: ['爆発的な瞬発力','場を盛り上げる','ひらめき戦術','高いモチベーション'],
+    weaknesses: ['浮き沈みが激しい','守りが甘い','場の空気に流される'],
+    ally: 'INTJ・ISTJ系 — あなたの爆発力を戦略でコントロールしてくれるタイプ',
+  },
+  ISTJ: {
+    socionics: 'LSI', title: 'チームを守る堅実な番人タイプ',
+    playstyle: '決まったポジションを守り、安定したプレイを続ける。ミスが少なく信頼性が高い。情報管理と安全なプレイが得意。',
+    roles: { duelist: 20, controller: 40, sentinel: 75, initiator: 30 },
+    agents: ['デッドロック','ブリムストーン','サイファー'],
+    strengths: ['安定したプレイ','高い信頼性','情報管理','守備の堅さ'],
+    weaknesses: ['新戦術への適応が遅い','攻撃的なプレイが苦手','融通が利かない'],
+    ally: 'ENFP・ENTP系 — あなたの安定感に攻撃力を加えてくれるダイナミックなパートナー',
+  },
+  ISFJ: {
+    socionics: 'SEI', title: 'チームを支える縁の下の力持ちタイプ',
+    playstyle: '目立たないが、味方への細やかなサポートでチームの勝率を支える。危険を察知するセンスがあり、チームを守ることに喜びを感じる。',
+    roles: { duelist: 15, controller: 45, sentinel: 60, initiator: 50 },
+    agents: ['ハーバー','スカイ','デッドロック'],
+    strengths: ['細やかなサポート','危機察知能力','協調性','安定感'],
+    weaknesses: ['自己主張が弱い','攻めに転じにくい','ストレスを溜め込む'],
+    ally: 'ENTJ・ESTP系 — あなたのサポートを最大限活用してくれる攻撃的なリーダー',
+  },
+  ESTJ: {
+    socionics: 'LSE', title: '秩序を作るフィールドリーダータイプ',
+    playstyle: '明確なコールアウトとチーム連携でゲームを支配する。ルールと規律を重んじ、効率的な戦術で確実に勝ちに行く。',
+    roles: { duelist: 35, controller: 55, sentinel: 50, initiator: 40 },
+    agents: ['ブリムストーン','チェンバー','ブリーチ'],
+    strengths: ['明確なコールアウト','実行力','組織的な動き','決断力'],
+    weaknesses: ['融通が利かない','感情的なチームメイトへの対応が苦手','プレッシャーで硬直'],
+    ally: 'INFP・INFJ系 — チームの感情面をカバーしてくれる繊細なパートナー',
+  },
+  ESFJ: {
+    socionics: 'ESE', title: 'みんなを笑顔にするハートの指揮官タイプ',
+    playstyle: 'ポジティブな声かけでチームの雰囲気を作る。仲間の状態を気にかけながら試合を進め、感情面での連帯感を大切にする。',
+    roles: { duelist: 30, controller: 45, sentinel: 40, initiator: 55 },
+    agents: ['スカイ','ハーバー','アストラ'],
+    strengths: ['チームの雰囲気作り','連携力','コミュニケーション','精神的なサポート'],
+    weaknesses: ['批判的なフィードバックが苦手','自分のプレイより他者を優先','衝突を避けすぎる'],
+    ally: 'ISTP・INTP系 — 冷静な技術力で補ってくれるクールなパートナー',
+  },
+  ISTP: {
+    socionics: 'SLI', title: '無駄のない動きで仕留める職人タイプ',
+    playstyle: '理論より体感を重視し、瞬時の判断と正確なエイムで仕留める。シンプルだが無駄のない動きは職人そのもの。',
+    roles: { duelist: 65, controller: 30, sentinel: 45, initiator: 30 },
+    agents: ['ジェット','ヨル','アイソ'],
+    strengths: ['高いエイム精度','冷静な判断','適応力','実戦経験の蓄積'],
+    weaknesses: ['コミュニケーションが少ない','チームプレイより個人技優先','感情表現が苦手'],
+    ally: 'ENFJ・ESFJ系 — チームの連携を取ってくれるコミュニケーターと相性抜群',
+  },
+  ISFP: {
+    socionics: 'SEI', title: '美学を追求する孤高のアーティストタイプ',
+    playstyle: '自分なりの美しい動きや戦い方にこだわる。目立たないが確実に仕事をこなし、独自のスタイルを持つ。好きなエージェントへの愛が深い。',
+    roles: { duelist: 40, controller: 35, sentinel: 50, initiator: 35 },
+    agents: ['ノクス','ヴァイス','フェイド'],
+    strengths: ['独自スタイルの確立','美的センス','落ち着きのあるプレイ','適応力'],
+    weaknesses: ['声に出して意見しにくい','自分のペースを崩されると弱い','集団行動に馴染みにくい'],
+    ally: 'ENTJ・ESTJ系 — 戦略と実行力でチームを動かすリーダータイプ',
+  },
+  ESTP: {
+    socionics: 'SLE', title: '戦場を駆け抜ける先鋒タイプ',
+    playstyle: '瞬発力と度胸で最前線を切り開く。リスクを恐れず突っ込み、その爆発力でラウンドを動かす。エントリーとデュエルが得意中の得意。',
+    roles: { duelist: 80, controller: 25, sentinel: 20, initiator: 45 },
+    agents: ['ジェット','レイズ','ブリーチ'],
+    strengths: ['抜群の反射神経','攻撃の爆発力','プレッシャーへの強さ','場を動かす力'],
+    weaknesses: ['守りが甘い','衝動的な行動','考えより先に体が動く'],
+    ally: 'INTJ・ISTJ系 — あなたの爆発力を守りでカバーしてくれる戦略家',
+  },
+  ESFP: {
+    socionics: 'SEE', title: '場を盛り上げるエンターテイナータイプ',
+    playstyle: '楽しさとノリでゲームを進める。雰囲気が良ければパフォーマンスが上がり、チームに笑いと活気をもたらす。',
+    roles: { duelist: 60, controller: 30, sentinel: 25, initiator: 50 },
+    agents: ['レイズ','フェニックス','ゲッコー'],
+    strengths: ['ノリの良さ','場の雰囲気向上','爆発的なパフォーマンス','コミュニケーション'],
+    weaknesses: ['真剣な場面で浮いてしまう','テンションが下がると弱い','計画より行動先行'],
+    ally: 'INTJ・INFJ系 — 深い読みであなたを導いてくれる戦略的な相棒',
+  },
+};
+
+const SOCIONICS_DESCRIPTIONS = {
+  ILI: '長期的な視点と深い分析力を持つソシオニクスタイプ。',
+  LIE: '論理と企業家精神を持ち、積極的に行動するタイプ。',
+  ILE: '独創性と知的好奇心にあふれる革新者タイプ。',
+  IEI: '直感と感情の繊細なバランスを持つ洞察者タイプ。',
+  SEE: '外向的で行動力があり、社会的影響力を持つタイプ。',
+  EIE: '感情と論理を融合させた表現力豊かなタイプ。',
+  SLE: '強い意志と実行力で目標に突き進む指導者タイプ。',
+  SLI: '実践的で職人気質の安定した行動者タイプ。',
+  LSI: '秩序と安全を重んじる、信頼性の高い守護者タイプ。',
+  ESE: '感情と現実感覚で周囲を支える社交的なタイプ。',
+  IEE: '創造的な可能性と人間への好奇心にあふれるタイプ。',
+  LSE: '実用的な思考と組織管理能力に優れたタイプ。',
+  SEI: '感受性が豊かで周囲の雰囲気を大切にするタイプ。',
+};
+
+// ===== STATE =====
+let state = {
+  selectedMbti: null,
+  selectedHours: null,
+  selectedAgents: [],
+  currentQuestion: 0,
+  answers: [],
+  result: null,
+};
+
+// Counter
+let diagnosisCount = parseInt(localStorage.getItem('diag_count') || '0') + Math.floor(Math.random() * 800 + 1200);
+
+// Recent results fake data
+const FAKE_RECENT = [
+  { mbti: 'INTP', role: 'センチネル', agent: 'サイファー' },
+  { mbti: 'ESFP', role: 'デュエリスト', agent: 'レイズ' },
+  { mbti: 'ENTJ', role: 'コントローラー', agent: 'オーメン' },
+  { mbti: 'INFJ', role: 'イニシエーター', agent: 'スカイ' },
+  { mbti: 'ISTP', role: 'デュエリスト', agent: 'ジェット' },
+];
+
+// ===== INIT =====
+function init() {
+  document.getElementById('total-count').textContent = diagnosisCount.toLocaleString();
+  renderAgentGrid();
+  renderRecentList(FAKE_RECENT);
+}
+
+function renderAgentGrid() {
+  const grid = document.getElementById('agent-selector');
+  grid.innerHTML = '';
+  AGENTS.forEach(a => {
+    const btn = document.createElement('div');
+    btn.className = 'agent-btn';
+    btn.innerHTML = `<div class="agent-icon">${a.icon}</div><div class="agent-name">${a.name}</div><div class="agent-role-tag">${a.role}</div>`;
+    btn.onclick = () => toggleAgent(a.name, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function renderRecentList(list) {
+  const el = document.getElementById('recent-list');
+  el.innerHTML = list.map(r => `
+    <div class="recent-item">
+      <span class="recent-mbti">${r.mbti}</span>
+      <span class="recent-role">${r.role}タイプ</span>
+      <span class="recent-agent">→ ${r.agent}</span>
+    </div>
+  `).join('');
+}
+
+// ===== MBTI SELECTOR =====
+document.getElementById('mbti-selector').addEventListener('click', e => {
+  const btn = e.target.closest('.mbti-btn');
+  if (!btn) return;
+  document.querySelectorAll('.mbti-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.selectedMbti = btn.dataset.mbti;
+});
+
+// ===== HOURS SELECTOR =====
+document.getElementById('hours-selector').addEventListener('click', e => {
+  const btn = e.target.closest('.hours-btn');
+  if (!btn) return;
+  document.querySelectorAll('.hours-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.selectedHours = parseInt(btn.dataset.hours);
+});
+
+// ===== AGENT SELECTOR =====
+function toggleAgent(name, el) {
+  const idx = state.selectedAgents.indexOf(name);
+  if (idx >= 0) {
+    state.selectedAgents.splice(idx, 1);
+    el.classList.remove('selected');
+  } else if (state.selectedAgents.length < 3) {
+    state.selectedAgents.push(name);
+    el.classList.add('selected');
+  } else {
+    showToast('エージェントは最大3人まで選択できます');
+  }
+}
+
+// ===== START =====
+function startDiagnosis() {
+  state.answers = [];
+  state.currentQuestion = 0;
+  showScreen('screen-questions');
+  renderQuestion();
+}
+
+// ===== QUESTIONS =====
+function renderQuestion() {
+  const q = QUESTIONS[state.currentQuestion];
+  const total = QUESTIONS.length;
+
+  document.getElementById('q-current-label').textContent = `Q${state.currentQuestion + 1} / ${total}`;
+  document.getElementById('q-category-label').textContent = q.cat.toUpperCase();
+  document.getElementById('q-category-badge').textContent = q.cat;
+  document.getElementById('q-illustration').textContent = q.icon;
+  document.getElementById('q-num').textContent = `QUESTION ${String(state.currentQuestion + 1).padStart(2, '0')}`;
+  document.getElementById('q-text').textContent = q.text;
+
+  const pct = (state.currentQuestion / total) * 100;
+  document.getElementById('q-progress-fill').style.width = pct + '%';
+
+  // Restore answer
+  const prevAns = state.answers[state.currentQuestion];
+  document.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.classList.remove('selected');
+    if (prevAns && parseInt(btn.dataset.val) === prevAns) btn.classList.add('selected');
+  });
+
+  document.getElementById('btn-next').disabled = !prevAns;
+  document.getElementById('btn-next').textContent = state.currentQuestion === total - 1 ? '結果を見る ✓' : '次の質問 →';
+}
+
+function selectScale(val) {
+  state.answers[state.currentQuestion] = val;
+  document.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.classList.toggle('selected', parseInt(btn.dataset.val) === val);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function nextQuestion() {
+  if (!state.answers[state.currentQuestion]) return;
+  if (state.currentQuestion < QUESTIONS.length - 1) {
+    state.currentQuestion++;
+    renderQuestion();
+  } else {
+    startAnalyze();
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQuestion > 0) {
+    state.currentQuestion--;
+    renderQuestion();
+  }
+}
+
+// ===== ANALYZE =====
+function startAnalyze() {
+  showScreen('screen-analyze');
+  const steps = ['step-1','step-2','step-3','step-4','step-5'];
+  let i = 0;
+
+  function activateStep() {
+    if (i > 0) document.getElementById(steps[i-1]).classList.replace('active','done');
+    if (i < steps.length) {
+      document.getElementById(steps[i]).classList.add('active');
+      i++;
+      setTimeout(activateStep, 700);
+    } else {
+      document.getElementById(steps[steps.length-1]).classList.replace('active','done');
+      setTimeout(showResult, 600);
+    }
+  }
+  activateStep();
+}
+
+// ===== CALCULATE RESULT =====
+function calcResult() {
+  // MBTI from answers
+  let EI = 0, SN = 0, TF = 0, JP = 0;
+  let roleDuelist = 0, roleController = 0, roleSentinel = 0, roleInitiator = 0;
+
+  QUESTIONS.forEach((q, idx) => {
+    const ans = state.answers[idx] || 3;
+    if (q.axis) {
+      const v = ans - 3; // -2 to +2
+      if (q.axis === 'EI') { if (q.dir === 'E') EI += v; else EI -= v; }
+      if (q.axis === 'SN') { if (q.dir === 'N') SN += v; else SN -= v; }
+      if (q.axis === 'TF') { if (q.dir === 'T') TF += v; else TF -= v; }
+      if (q.axis === 'JP') { if (q.dir === 'J') JP += v; else JP -= v; }
+    }
+    if (q.role) {
+      const rv = ans - 1; // 0 to 4
+      if (q.role === 'duelist') roleDuelist += rv;
+      if (q.role === 'controller') roleController += rv;
+      if (q.role === 'sentinel') roleSentinel += rv;
+      if (q.role === 'initiator') roleInitiator += rv;
+    }
+  });
+
+  let mbti = '';
+  mbti += EI >= 0 ? 'E' : 'I';
+  mbti += SN >= 0 ? 'N' : 'S';
+  mbti += TF >= 0 ? 'T' : 'F';
+  mbti += JP >= 0 ? 'J' : 'P';
+
+  // Override with self-declared if provided and not unknown
+  if (state.selectedMbti && state.selectedMbti !== 'unknown') {
+    mbti = state.selectedMbti;
+  }
+
+  // Agent gender affinity
+  let genderF = 0, genderM = 0;
+  state.selectedAgents.forEach(name => {
+    const ag = AGENTS.find(a => a.name === name);
+    if (ag) { if (ag.gender === 'F') genderF++; else if (ag.gender === 'M') genderM++; }
+  });
+  let charGenderTrend = 'バランス型';
+  if (genderF > genderM) charGenderTrend = '女性キャラ寄り';
+  else if (genderM > genderF) charGenderTrend = '男性キャラ寄り';
+
+  // Role totals normalize
+  const roleTotal = Math.max(roleDuelist + roleController + roleSentinel + roleInitiator, 1);
+  const rolePcts = {
+    duelist: Math.round((roleDuelist / roleTotal) * 100 * 2.5),
+    controller: Math.round((roleController / roleTotal) * 100 * 2.5),
+    sentinel: Math.round((roleSentinel / roleTotal) * 100 * 2.5),
+    initiator: Math.round((roleInitiator / roleTotal) * 100 * 2.5),
+  };
+
+  // Blend with DB values
+  const dbResult = RESULTS_DB[mbti] || RESULTS_DB['INTP'];
+  const blendedRoles = {};
+  Object.keys(dbResult.roles).forEach(r => {
+    blendedRoles[r] = Math.min(95, Math.max(10, Math.round((dbResult.roles[r] + (rolePcts[r] || 20)) / 2)));
+  });
+
+  // Experience label
+  let expLabel = '';
+  const h = state.selectedHours;
+  if (h === 0) expLabel = '🌱 VALORANTビギナー';
+  else if (h === 5) expLabel = '🔰 ライト勢';
+  else if (h === 30) expLabel = '🎮 中級者へ成長中';
+  else if (h === 75) expLabel = '⚔️ ミドル勢';
+  else if (h === 200) expLabel = '🏆 経験豊富';
+  else if (h === 400) expLabel = '💎 上級者';
+  else if (h >= 750) expLabel = '👑 ベテランプレイヤー';
+  else expLabel = '🎯 プレイヤー';
+
+  // Agent recommendations — blend DB + selected
+  let recAgents = [...dbResult.agents];
+  if (state.selectedAgents.length > 0) {
+    const affAgents = AGENTS.filter(a => a.mbtiAffinity.includes(mbti)).map(a => a.name);
+    state.selectedAgents.forEach(sa => {
+      if (!recAgents.includes(sa)) recAgents.unshift(sa);
+    });
+    recAgents = [...new Set(recAgents)].slice(0, 3);
+    if (recAgents.length < 3) {
+      affAgents.forEach(a => { if (!recAgents.includes(a)) recAgents.push(a); });
+      recAgents = recAgents.slice(0, 3);
+    }
+  }
+
+  return { mbti, socionics: dbResult.socionics, title: dbResult.title, playstyle: dbResult.playstyle, roles: blendedRoles, agents: recAgents, strengths: dbResult.strengths, weaknesses: dbResult.weaknesses, ally: dbResult.ally, charGenderTrend, expLabel };
+}
+
+// ===== SHOW RESULT =====
+function showResult() {
+  const r = calcResult();
+  state.result = r;
+
+  // Update counter
+  diagnosisCount++;
+  localStorage.setItem('diag_count', diagnosisCount);
+
+  // Headline
+  document.getElementById('result-headline').textContent = r.title;
+
+  // MBTI & Socionics
+  document.getElementById('rc-mbti').textContent = r.mbti;
+  document.getElementById('rc-socionics').textContent = r.socionics;
+
+  // Title
+  document.getElementById('rc-title').textContent = r.title;
+
+  // Exp badge
+  if (r.expLabel) {
+    document.getElementById('rc-exp-badge').innerHTML = `<div class="experience-badge">${r.expLabel}</div>`;
+  }
+
+  // Role bars
+  const rolesEl = document.getElementById('rc-roles');
+  const roleNames = { duelist: 'デュエリスト', controller: 'コントローラー', sentinel: 'センチネル', initiator: 'イニシエーター' };
+  const roleClasses = { duelist: 'fill-duelist', controller: 'fill-controller', sentinel: 'fill-sentinel', initiator: 'fill-initiator' };
+  rolesEl.innerHTML = Object.entries(r.roles).map(([key, val]) => `
+    <div class="rc-role-item">
+      <span class="rc-role-label">${roleNames[key]}</span>
+      <div class="rc-role-bar"><div class="rc-role-fill ${roleClasses[key]}" style="width:0%" data-target="${val}%"></div></div>
+      <span class="rc-role-pct">${val}%</span>
+    </div>
+  `).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.rc-role-fill').forEach(el => {
+      el.style.width = el.dataset.target;
+    });
+  }, 100);
+
+  // Agents
+  const agentsEl = document.getElementById('rc-agents');
+  agentsEl.innerHTML = r.agents.map(name => {
+    const ag = AGENTS.find(a => a.name === name) || { icon: '🎮', role: '' };
+    return `<div class="rc-agent-chip"><span class="chip-icon">${ag.icon}</span><span class="chip-name">${name}</span><span class="chip-role">${ag.role}</span></div>`;
+  }).join('');
+
+  // Playstyle
+  document.getElementById('rc-playstyle').textContent = r.playstyle;
+
+  // Traits
+  const traitsEl = document.getElementById('rc-traits');
+  traitsEl.innerHTML = `
+    <div class="rc-trait-block">
+      <div class="rc-trait-label">✦ 強み</div>
+      <div class="rc-trait-items">${r.strengths.map(s => `<div class="rc-trait-item">${s}</div>`).join('')}</div>
+    </div>
+    <div class="rc-trait-block">
+      <div class="rc-trait-label">▽ 注意点</div>
+      <div class="rc-trait-items">${r.weaknesses.map(w => `<div class="rc-trait-item">${w}</div>`).join('')}</div>
+    </div>
+  `;
+
+  // Ally
+  document.getElementById('rc-ally').innerHTML = `<div class="rc-ally-label">🤝 相性の良い味方タイプ</div><div class="rc-ally-text">${r.ally}</div>`;
+
+  // Char gender
+  document.getElementById('rc-chargender').innerHTML = r.charGenderTrend !== 'バランス型'
+    ? `<div style="font-size:12px;color:var(--gray);margin-bottom:12px;">キャラ嗜好: <span style="color:var(--neon-purple)">${r.charGenderTrend}</span></div>`
+    : '';
+
+  // Share text
+  const agentNames = r.agents.slice(0, 3).join(' / ');
+  const shareMsg = `私は ${r.mbti} × ${r.socionics}寄り\n「${r.title}」\n\nおすすめ: ${agentNames}\n\n#MBTI_VALORANT #VALORANT診断 #MBTI診断`;
+  document.getElementById('share-text').textContent = shareMsg;
+
+  // Recent list — add this result
+  const recentNew = { mbti: r.mbti, role: Object.entries(r.roles).sort((a,b) => b[1]-a[1])[0][0], agent: r.agents[0] };
+  const roleNameMap = { duelist: 'デュエリスト', controller: 'コントローラー', sentinel: 'センチネル', initiator: 'イニシエーター' };
+  recentNew.role = roleNameMap[recentNew.role] || recentNew.role;
+  const updatedRecent = [recentNew, ...FAKE_RECENT].slice(0, 6);
+  renderRecentList(updatedRecent);
+
+  showScreen('screen-result');
+}
+
+// ===== SHARE =====
+function shareX() {
+  const r = state.result;
+  if (!r) return;
+  const agentNames = r.agents.slice(0, 3).join(' ');
+  const text = `私は ${r.mbti} × ${r.socionics}寄り「${r.title}」\nおすすめ: ${agentNames}\n#MBTI_VALORANT #VALORANT診断\nあなたも診断してみて→`;
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function shareLine() {
+  const r = state.result;
+  if (!r) return;
+  const text = `【MBTI×VALORANT診断】私は ${r.mbti} 「${r.title}」でした！あなたも診断してみて`;
+  window.open(`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(location.href)}&text=${encodeURIComponent(text)}`, '_blank');
+}
+
+function copyUrl() {
+  navigator.clipboard.writeText(location.href).then(() => {
+    showToast('URLをコピーしました！');
+  });
+}
+
+function saveImage() {
+  showToast('スクリーンショットで結果カードを保存してください！');
+  // Scroll to card
+  document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ===== UTILS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function retryDiagnosis() {
+  state = { selectedMbti: null, selectedHours: null, selectedAgents: [], currentQuestion: 0, answers: [], result: null };
+  document.querySelectorAll('.mbti-btn, .hours-btn, .agent-btn').forEach(b => b.classList.remove('selected'));
+  showScreen('screen-top');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
